@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Chúc mừng 20/10 🌸</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="flowerCanvas"></canvas>
+
+  <div class="message">
+    <h1>💖 Nhân ngày 20/10 💖</h1>
+    <p>Chúc các bạn nữ lớp 11/2 và cô giáo chủ nhiệm</p>
+    <p>ngày càng xinh đẹp, chăm ngoan, học giỏi nhé! 🌸</p>
+  </div>
+
+  <div id="floatingText">🌷 Happy 20/10 💕</div>
+
+  <audio autoplay loop>
+    <source src="https://cdn.pixabay.com/audio/2023/03/30/audio_665a88418c.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: #000;
+  font-family: 'Comic Sans MS', cursive;
+  text-align: center;
+  color: white;
+}
+
+.message {
+  position: absolute;
+  width: 100%;
+  top: 20%;
+  color: #ffb6c1;
+  text-shadow: 0 0 10px #ff80bf, 0 0 25px #ff4da6;
+  animation: fadeIn 5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Dòng chữ bay ngang */
+#floatingText {
+  position: absolute;
+  bottom: 50px;
+  font-size: 28px;
+  color: #ff99cc;
+  text-shadow: 0 0 8px #ff4da6;
+  animation: moveText 12s linear infinite;
+}
+
+@keyframes moveText {
+  0% { left: -20%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 120%; opacity: 0; }
+}
+const canvas = document.getElementById('flowerCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let seeds = [];
+let stems = [];
+let flowers = [];
+let stars = [];
+let hearts = [];
+
+// ---------- Hạt giống, thân, hoa ----------
+function Seed(x, y) {
+  this.x = x;
+  this.y = y;
+  this.size = 3;
+  this.growSpeed = 0.4;
+  this.grown = false;
+}
+
+function Stem(x, y) {
+  this.x = x;
+  this.y = y;
+  this.height = 0;
+  this.maxHeight = Math.random() * 150 + 100;
+  this.flower = false;
+}
+
+function Flower(x, y) {
+  this.x = x;
+  this.y = y;
+  this.size = 0;
+  this.maxSize = Math.random() * 10 + 15;
+  this.color = `hsl(${Math.random() * 360}, 80%, 70%)`;
+}
+
+// ---------- Sao lấp lánh ----------
+function Star() {
+  this.x = Math.random() * canvas.width;
+  this.y = Math.random() * canvas.height;
+  this.size = Math.random() * 2;
+  this.alpha = Math.random();
+  this.speed = Math.random() * 0.02 + 0.01;
+}
+
+function createStars() {
+  for (let i = 0; i < 100; i++) stars.push(new Star());
+}
+
+function drawStars() {
+  for (let s of stars) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+    ctx.fill();
+    s.alpha += s.speed * (Math.random() > 0.5 ? 1 : -1);
+    if (s.alpha < 0) s.alpha = 0.5;
+    if (s.alpha > 1) s.alpha = 1;
+  }
+}
+
+// ---------- Mưa tim rơi ----------
+function Heart() {
+  this.x = Math.random() * canvas.width;
+  this.y = Math.random() * -canvas.height;
+  this.size = Math.random() * 8 + 4;
+  this.speed = Math.random() * 1 + 0.5;
+  this.color = `hsl(${Math.random() * 50 + 330}, 80%, 70%)`; // hồng đến tím
+}
+
+function createHearts() {
+  for (let i = 0; i < 30; i++) hearts.push(new Heart());
+}
+
+function drawHearts() {
+  for (let h of hearts) {
+    ctx.beginPath();
+    const s = h.size / 2;
+    ctx.moveTo(h.x, h.y);
+    ctx.bezierCurveTo(h.x - s, h.y - s, h.x - s * 1.5, h.y + s, h.x, h.y + s * 1.5);
+    ctx.bezierCurveTo(h.x + s * 1.5, h.y + s, h.x + s, h.y - s, h.x, h.y);
+    ctx.fillStyle = h.color;
+    ctx.fill();
+    h.y += h.speed;
+    if (h.y > canvas.height + 20) {
+      h.y = -10;
+      h.x = Math.random() * canvas.width;
+    }
+  }
+}
+
+// ---------- Nảy mầm và hoa ----------
+function createSeeds() {
+  for (let i = 0; i < 25; i++) {
+    seeds.push(new Seed(Math.random() * canvas.width, canvas.height - 10));
+  }
+}
+
+function drawSeeds() {
+  for (let s of seeds) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffcc66";
+    ctx.fill();
+    s.size += s.growSpeed * 0.02;
+    if (s.size > 5 && !s.grown) {
+      s.grown = true;
+      stems.push(new Stem(s.x, s.y));
+    }
+  }
+}
+
+function drawStems() {
+  for (let st of stems) {
+    ctx.beginPath();
+    ctx.strokeStyle = "#66ff99";
+    ctx.lineWidth = 2;
+    ctx.moveTo(st.x, st.y);
+    ctx.lineTo(st.x, st.y - st.height);
+    ctx.stroke();
+    st.height += 1;
+    if (st.height > st.maxHeight && !st.flower) {
+      st.flower = true;
+      flowers.push(new Flower(st.x, st.y - st.maxHeight));
+    }
+  }
+}
+
+function drawFlowers() {
+  for (let f of flowers) {
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+    ctx.fillStyle = f.color;
+    ctx.fill();
+    if (f.size < f.maxSize) f.size += 0.3;
+  }
+}
+
+// ---------- Vòng lặp ----------
+function animate() {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawStars();
+  drawHearts();
+  drawSeeds();
+  drawStems();
+  drawFlowers();
+
+  requestAnimationFrame(animate);
+}
+
+createStars();
+createSeeds();
+createHearts();
+animate();
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
